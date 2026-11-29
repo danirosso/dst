@@ -297,19 +297,22 @@ numlock(const Arg *dummy)
 void
 zoom(const Arg *arg)
 {
-	Arg larg;
-    Arg narg = *arg;
+    Arg larg;
 
-    if (strncmp(font, "Terminus", 8) == 0){
-        if (usedfontsize == 32 && arg->f > 0) return;
-        if (usedfontsize <= 16 && arg->f < 0) return;
-        if (usedfontsize >= 24)
-            narg.f = arg->f/abs(arg->f) * 4;
+    if(limitedsizes){
+        int s = sizeof(fontsizes)/sizeof(fontsizes[0]);
+        for (int i = 0; i < s; i++){
+            if (usedfontsize == fontsizes[i]){
+                if (arg->f > 0 && i < s) larg.f = fontsizes[i + 1];
+                else if(arg->f < 0 && i > 0) larg.f = fontsizes[i - 1];
+                else return;
+            }
+        }
+        zoomabs(&larg);
+    } else{
+        larg.f = usedfontsize + arg->f;
+        zoomabs(&larg);
     }
-
-    larg.f = usedfontsize + narg.f;
-
-    zoomabs(&larg);
 }
 
     void
